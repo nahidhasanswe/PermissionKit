@@ -71,10 +71,13 @@ dotnet pack -c Release -o artifacts
 |---|---|---|
 | EF Core | `PermissionKit.EntityFrameworkCore` | SQLite, SQL Server 2022, PostgreSQL 16 |
 | MongoDB | `PermissionKit.MongoDb` | MongoDB 7 (replica set and standalone) |
+| DynamoDB | `PermissionKit.DynamoDb` | DynamoDB Local |
+| Cosmos DB (NoSQL) | `PermissionKit.CosmosDb` | Linux vNext emulator only, not a real account |
+| RavenDB | `PermissionKit.RavenDb` | RavenDB 7.2 single node |
 | In memory | `PermissionKit` | tests and prototypes |
 
 Other EF Core providers (MySQL, Oracle) should work through the EF package but are not verified. Any other database can be supported by implementing the five store interfaces and passing `StoreConformanceTests`.
 
 ## Testing against real servers
 
-`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests`, `...PostgreSql.Tests` and `tests/PermissionKit.MongoDb.Tests` run the store contract on real servers (see their READMEs; connection strings come from environment variables). The sample uses it with `Database__Provider=SqlServer` (or `MongoDb`) and `ConnectionStrings__PermissionKit=<connection string>`.
+`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests`, `...PostgreSql.Tests`, `...MongoDb.Tests`, `...DynamoDb.Tests`, `...CosmosDb.Tests` and `...RavenDb.Tests` run the store contract on real servers (see their READMEs; connection strings come from environment variables). The sample uses it with `Database__Provider=SqlServer` (or `MongoDb`) and `ConnectionStrings__PermissionKit=<connection string>`.

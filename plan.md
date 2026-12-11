@@ -174,7 +174,14 @@ Implemented and verified on MongoDB 7 (replica set and standalone; `tests/Permis
 - Unit of work uses a transaction when the server supports them (detected once through `hello`), otherwise runs directly; resource changes remove grants first, then change the resource (ordered, idempotent).
 - Divergence from EF: granted permissions are returned lower-cased (resources keep declared casing).
 - Not covered: MongoDB retryable-write edge cases under failover, sharded clusters, Atlas.
-- Other databases: anything EF Core supports only needs a test project (MySQL is next, expect collation and index-length issues); Redis is not suitable as the source of truth; DynamoDB/Cosmos/RavenDB would implement the same five interfaces.
+- Other databases: anything EF Core supports only needs a test project (MySQL is next, expect collation and index-length issues); Redis is not suitable as the source of truth.
+
+## DynamoDB, Cosmos DB, RavenDB
+Three more packages built by parallel agents from the Mongo template, each outside the solution for tests and verified by re-running the suites on local servers:
+- `PermissionKit.DynamoDb` (27 tests, DynamoDB Local): four tables, one item per aggregate with embedded permissions, `Ver` conditional writes, strongly consistent reads, no GSIs; cap `MaxPermissionsPerItem` (400 KB); cascade scans the grant tables; unit of work runs directly with retry (no rollback). Not tried on real AWS.
+- `PermissionKit.CosmosDb` (23 tests, vNext emulator under amd64 emulation): one container, `/pk` partition key (`res`, `r|role`, `u|user`, `default`), ETag concurrency, cascade is a cross-partition query (admin operation), no transactions across partitions. RU cost and a real account are unverified.
+- `PermissionKit.RavenDb` (32 tests, RavenDB 7.2): ids are case-insensitive so role/user keys are percent-encoded; the unit of work is one session with one `SaveChanges` (real rollback); optimistic concurrency re-runs the unit of work; cascade uses a static index with `WaitForNonStaleResults`. Single unsecured node only.
+- Shared limits: granted permissions come back lower-cased; a permission must belong to the resource named by its first segment (as the managers already require); NoSQL stores have no migrations (`Ensure...Async` helpers).
 
 ## Known limitations and open items
 - Writes made directly to a store (bypassing the managers) don't invalidate the cache; deleting a resource on the separate in-memory stores doesn't cascade (EF does, through its foreign keys).
