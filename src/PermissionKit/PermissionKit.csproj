@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PermissionKit core: permission managers, policy evaluation with caching, wildcards, in-memory stores and the DI builder.</Description>
+    <PackageTags>$(PackageTags);permissions;caching</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PermissionKit.Abstractions\PermissionKit.Abstractions.csproj" />
   </ItemGroup>

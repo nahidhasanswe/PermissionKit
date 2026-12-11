@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Azure Cosmos DB (NoSQL) stores for PermissionKit.</Description>
+    <PackageTags>$(PackageTags);cosmosdb;azure</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PermissionKit\PermissionKit.csproj" />
   </ItemGroup>

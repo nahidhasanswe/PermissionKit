@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>MongoDB stores for PermissionKit, with optimistic concurrency and transactions on replica sets.</Description>
+    <PackageTags>$(PackageTags);mongodb</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PermissionKit\PermissionKit.csproj" />
   </ItemGroup>

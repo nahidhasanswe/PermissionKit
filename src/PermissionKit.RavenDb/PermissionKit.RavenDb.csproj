@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>RavenDB stores for PermissionKit, with real transactions per unit of work.</Description>
+    <PackageTags>$(PackageTags);ravendb</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PermissionKit\PermissionKit.csproj" />
   </ItemGroup>

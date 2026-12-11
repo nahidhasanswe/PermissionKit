@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>ASP.NET Core integration for PermissionKit: [HasPermission], authorization handler, middleware and claim helpers.</Description>
+    <PackageTags>$(PackageTags);aspnetcore;authorization</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\PermissionKit\PermissionKit.csproj" />

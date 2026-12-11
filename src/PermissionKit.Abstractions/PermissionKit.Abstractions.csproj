@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Models, store and service interfaces and options for PermissionKit: identity-agnostic permissions (resource:action.scope) for .NET.</Description>
+    <PackageTags>$(PackageTags);permissions;abstractions</PackageTags>
+  </PropertyGroup>
 </Project>

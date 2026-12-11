@@ -1,0 +1,79 @@
+name: Release
+
+# Publishes all packages to NuGet when a version tag is pushed, e.g.:  git tag v0.2.0 && git push origin v0.2.0
+# Tags with a suffix (v0.2.0-beta.1) publish a pre-release.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: write   # to create the GitHub release
+  id-token: write   # NuGet trusted publishing: exchange this run's OIDC token for a short-lived API key
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Create an environment named "nuget" in the repository settings to require a manual approval before publishing.
+    environment: nuget
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Work out the version from the tag
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          case "$VERSION" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT";; *) echo "prerelease=false" >> "$GITHUB_OUTPUT";; esac
+          echo "Releasing $VERSION"
+          # While the library is in beta only pre-release tags (v0.2.0-beta.1) may be published. Set the repository
+          # variable ALLOW_STABLE_RELEASE to true when the first stable version is intended.
+          if [ "${{ vars.ALLOW_STABLE_RELEASE }}" != "true" ]; then
+            case "$VERSION" in *-beta*) ;; *) echo "Only -beta versions can be released for now (tag $GITHUB_REF_NAME)." >&2; exit 1;; esac
+          fi
+
+      - name: Build
+        run: dotnet build PermissionKit.sln -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Test
+        run: dotnet test PermissionKit.sln -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack PermissionKit.sln -c Release --no-build -p:Version=${{ steps.version.outputs.version }} -o artifacts
+
+      - name: Check the packages
+        run: |
+          ls -1 artifacts
+          test "$(ls artifacts/*.nupkg | wc -l)" -ge 8   # Abstractions, Core, AspNetCore, 5 stores: fail loudly if one went missing
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/*
+
+      # Trusted publishing: no stored API key. nuget.org must have a trusted-publishing policy for this repository and
+      # workflow file (release.yml); the repository secret NUGET_USER is the nuget.org username that owns the policy.
+      - name: Log in to NuGet (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to NuGet
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        # the .snupkg symbol packages are pushed together with their .nupkg
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FLAG=""
+          if [ "${{ steps.version.outputs.prerelease }}" = "true" ]; then FLAG="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg --title "$GITHUB_REF_NAME" --generate-notes $FLAG

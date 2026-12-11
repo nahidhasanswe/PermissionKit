@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Amazon DynamoDB stores for PermissionKit.</Description>
+    <PackageTags>$(PackageTags);dynamodb;aws</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PermissionKit\PermissionKit.csproj" />
   </ItemGroup>
