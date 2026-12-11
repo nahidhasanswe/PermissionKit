@@ -62,5 +62,5 @@ dotnet pack -c Release -o artifacts
 
 ## Notes
 
-- Licensed under the Apache License 2.0 (see `LICENSE`); the packages declare `Apache-2.0`. Set the repository URL in `Directory.Build.props` before publishing so SourceLink can work.
+- Licensed under the Apache License 2.0 (see `LICENSE`); the packages declare `Apache-2.0`. The repository URL is set in `Directory.Build.props`.
 - The EF package ships no migrations. Generate them from your own context.

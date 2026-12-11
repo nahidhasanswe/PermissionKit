@@ -25,6 +25,9 @@
     <Description>Identity-agnostic permission management (resource:action.scope) for .NET.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageTags>permissions;authorization;claims;aspnetcore</PackageTags>
+    <RepositoryUrl>https://github.com/nahidhasanswe/PermissionKit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/nahidhasanswe/PermissionKit</PackageProjectUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>

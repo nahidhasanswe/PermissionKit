@@ -176,4 +176,4 @@ Files to lift logic from, for the integration: `PolicyManager.cs`, `ResourceMana
 - A single user-key type per container; keys must be unique across identity providers (the library does not know issuers).
 - `PermissionKitDbContext<TUserKey>` uses one model per closed type (EF's model cache), so one `PermissionKitEfOptions` per type.
 - Nothing is verified against SQL Server or PostgreSQL; collation and column-length behaviour were only reasoned about, and the length checks exist because SQLite hides them.
-- Apache-2.0 (`LICENSE`, package metadata). Still to do before publishing: set the repository URL in `Directory.Build.props` (SourceLink needs it).
+- Apache-2.0 (`LICENSE`, package metadata). Repository URL set in `Directory.Build.props`.
