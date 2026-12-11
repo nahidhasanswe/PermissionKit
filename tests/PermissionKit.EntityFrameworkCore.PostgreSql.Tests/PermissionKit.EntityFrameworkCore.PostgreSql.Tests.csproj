@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Needs a running PostgreSQL, so it is NOT part of PermissionKit.sln. See README.md in this folder. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <ProjectReference Include="..\..\src\PermissionKit.EntityFrameworkCore\PermissionKit.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\PermissionKit.Tests\PermissionKit.Tests.csproj" />
+  </ItemGroup>
+</Project>
