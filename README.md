@@ -1,4 +1,12 @@
-# PermissionKit
+<p align="center">
+  <img src="assets/logo.svg" alt="PermissionKit logo" width="128" height="128">
+</p>
+
+<h1 align="center">PermissionKit</h1>
+
+<p align="center">Identity-agnostic permissions for .NET</p>
+
+<p align="center">
 
 [![CI](https://github.com/nahidhasanswe/PermissionKit/actions/workflows/ci.yml/badge.svg)](https://github.com/nahidhasanswe/PermissionKit/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/PermissionKit.svg?label=nuget)](https://www.nuget.org/packages/PermissionKit)
@@ -6,6 +14,8 @@
 [![License](https://img.shields.io/github/license/nahidhasanswe/PermissionKit.svg)](LICENSE)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![Status](https://img.shields.io/badge/status-beta-orange)
+
+</p>
 
 Permission management for .NET that does not care how you do authentication or where your users live. Declare **resources** with permissions like `order:read.everyone`, grant them to **roles**, **users** or **everyone**, and protect endpoints with `[HasPermission]`.
 
@@ -134,7 +144,7 @@ Tests against real databases (SQL Server, PostgreSQL, MongoDB, DynamoDB, Cosmos 
 - [`ci.yml`](.github/workflows/ci.yml) builds, tests and packs on every push to `main` and every pull request.
 - [`release.yml`](.github/workflows/release.yml) publishes all packages to NuGet when a version tag is pushed. **While in beta only `-beta` tags are accepted:**
   ```sh
-  git tag v0.1.0-beta.1 && git push origin v0.1.0-beta.1
+  git tag v0.1.0-beta.2 && git push origin v0.1.0-beta.2
   ```
   Set the repository variable `ALLOW_STABLE_RELEASE=true` when the first stable version is intended.
 - Publishing uses NuGet trusted publishing, so no API key is stored: nuget.org needs a trusted-publishing policy for this repository and `release.yml`, and the repository secret `NUGET_USER` must hold the nuget.org username (not the email) that owns the policy. Optionally create an environment named `nuget` with required reviewers so each release needs an approval.
