@@ -164,7 +164,7 @@ Files to lift logic from, for the integration: `PolicyManager.cs`, `ResourceMana
 | 6 | Integrate into AmarShohor | Not started |
 
 ## Verification (as run)
-- `dotnet build`: 0 errors. `dotnet test`: 186 tests pass (123 core, 32 EF/SQLite, 31 ASP.NET Core). Tests run on .NET 10 only.
+- `dotnet build`: 0 errors. `dotnet test`: 200 tests pass (127 core, 35 EF/SQLite, 38 ASP.NET Core, incl. MVC controllers and a second authentication scheme). Tests run on .NET 10 only.
 - `dotnet pack -c Release` produces the 4 `.nupkg` (+ symbols), each with its README. Abstractions depends only on DI abstractions; Core has no EF or ASP.NET dependency; the ASP.NET package adds only the `Microsoft.AspNetCore.App` framework reference.
 - `samples/MinimalApi` was run and checked with curl: default permission lets anonymous callers read (200); anonymous without permission → 401; authenticated without → 403; granting through a role works and is revoked when the token loses the role; granting an unknown permission → 400; a non-admin on an admin endpoint → 403.
 
