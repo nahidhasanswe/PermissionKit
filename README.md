@@ -65,6 +65,16 @@ dotnet pack -c Release -o artifacts
 - Licensed under the Apache License 2.0 (see `LICENSE`); the packages declare `Apache-2.0`. The repository URL is set in `Directory.Build.props`.
 - The EF package ships no migrations. Generate them from your own context.
 
-## Testing against SQL Server and PostgreSQL
+## Databases
 
-`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests` and `tests/PermissionKit.EntityFrameworkCore.PostgreSql.Tests` run the store contract on real servers (see their READMEs; connection strings come from environment variables). The sample uses it with `Database__Provider=SqlServer` and `ConnectionStrings__PermissionKit=<connection string>`.
+| Store | Package | Verified on |
+|---|---|---|
+| EF Core | `PermissionKit.EntityFrameworkCore` | SQLite, SQL Server 2022, PostgreSQL 16 |
+| MongoDB | `PermissionKit.MongoDb` | MongoDB 7 (replica set and standalone) |
+| In memory | `PermissionKit` | tests and prototypes |
+
+Other EF Core providers (MySQL, Oracle) should work through the EF package but are not verified. Any other database can be supported by implementing the five store interfaces and passing `StoreConformanceTests`.
+
+## Testing against real servers
+
+`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests`, `...PostgreSql.Tests` and `tests/PermissionKit.MongoDb.Tests` run the store contract on real servers (see their READMEs; connection strings come from environment variables). The sample uses it with `Database__Provider=SqlServer` (or `MongoDb`) and `ConnectionStrings__PermissionKit=<connection string>`.

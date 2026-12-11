@@ -168,6 +168,14 @@ Files to lift logic from, for the integration: `PolicyManager.cs`, `ResourceMana
 - `dotnet pack -c Release` produces the 4 `.nupkg` (+ symbols), each with its README. Abstractions depends only on DI abstractions; Core has no EF or ASP.NET dependency; the ASP.NET package adds only the `Microsoft.AspNetCore.App` framework reference.
 - `samples/MinimalApi` was run and checked with curl: default permission lets anonymous callers read (200); anonymous without permission → 401; authenticated without → 403; granting through a role works and is revoked when the token loses the role; granting an unknown permission → 400; a non-admin on an admin endpoint → 403.
 
+## MongoDB (`PermissionKit.MongoDb`)
+Implemented and verified on MongoDB 7 (replica set and standalone; `tests/PermissionKit.MongoDb.Tests`, 43 tests incl. the shared store contract, concurrent writers, cascade, rollback, Guid keys, the sample app).
+- One document per aggregate with permissions embedded; optimistic `Version` check with re-read and retry; indexes via `PermissionKitMongoInitializer` (no migrations).
+- Unit of work uses a transaction when the server supports them (detected once through `hello`), otherwise runs directly; resource changes remove grants first, then change the resource (ordered, idempotent).
+- Divergence from EF: granted permissions are returned lower-cased (resources keep declared casing).
+- Not covered: MongoDB retryable-write edge cases under failover, sharded clusters, Atlas.
+- Other databases: anything EF Core supports only needs a test project (MySQL is next, expect collation and index-length issues); Redis is not suitable as the source of truth; DynamoDB/Cosmos/RavenDB would implement the same five interfaces.
+
 ## Known limitations and open items
 - Writes made directly to a store (bypassing the managers) don't invalidate the cache; deleting a resource on the separate in-memory stores doesn't cascade (EF does, through its foreign keys).
 - Wildcard expansion depends on the declared resources: clients reading `ClaimsPrincipal` claims see the expanded set, and `TrustTokenPermissionClaims` only matters for tokens you do not issue yourself.

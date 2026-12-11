@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using PermissionKit;
 using PermissionKit.Abstractions;
 using PermissionKit.AspNetCore;
+using MongoDB.Driver;
 using PermissionKit.EntityFrameworkCore;
+using PermissionKit.MongoDb;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,21 +23,29 @@ builder.Services.AddAuthentication(DevAuthHandler.SchemeName)
 
 // 2. Storage: PermissionKit's own context on SQLite. Hosts with an existing DbContext call
 //    modelBuilder.ApplyPermissionKitConfiguration<string>() in OnModelCreating and pass that context type instead.
-//    SQLite by default; set Database:Provider=SqlServer and ConnectionStrings:PermissionKit to use SQL Server instead.
+//    SQLite by default; Database:Provider=SqlServer or MongoDb (with ConnectionStrings:PermissionKit) switches provider.
+var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
 var connectionString = builder.Configuration.GetConnectionString("PermissionKit");
-builder.Services.AddDbContext<PermissionKitDbContext<string>>(o =>
+var kit = builder.Services.AddPermissionKit<string>();
+if (provider == "MongoDb")
 {
-    if (builder.Configuration["Database:Provider"] == "SqlServer")
-        o.UseSqlServer(connectionString ?? throw new InvalidOperationException("Set ConnectionStrings:PermissionKit."),
-            sql => sql.EnableRetryOnFailure());
-    else
-        o.UseSqlite(connectionString ?? "Data Source=permissionkit-sample.db");
-});
-
-// 3. PermissionKit. The user key is a string here; use int, long or Guid to match your users table.
-builder.Services.AddPermissionKit<string>()
-    .AddEntityFrameworkStores<PermissionKitDbContext<string>>()
-    .AddAspNetCore();
+    var mongo = new MongoClient(connectionString ?? throw new InvalidOperationException("Set ConnectionStrings:PermissionKit."));
+    kit.AddMongoStores(mongo.GetDatabase(builder.Configuration["Database:Name"] ?? "permissionkit_sample"),
+        o => o.EnsureIndexesOnStartup = true);   // MongoDB has no migrations; this creates the indexes
+}
+else
+{
+    builder.Services.AddDbContext<PermissionKitDbContext<string>>(o =>
+    {
+        if (provider == "SqlServer")
+            o.UseSqlServer(connectionString ?? throw new InvalidOperationException("Set ConnectionStrings:PermissionKit."),
+                sql => sql.EnableRetryOnFailure());
+        else
+            o.UseSqlite(connectionString ?? "Data Source=permissionkit-sample.db");
+    });
+    kit.AddEntityFrameworkStores<PermissionKitDbContext<string>>();
+}
+kit.AddAspNetCore();
 
 var app = builder.Build();
 
@@ -43,7 +53,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var sp = scope.ServiceProvider;
-    await sp.GetRequiredService<PermissionKitDbContext<string>>().Database.EnsureCreatedAsync();
+    if (provider != "MongoDb")
+        await sp.GetRequiredService<PermissionKitDbContext<string>>().Database.EnsureCreatedAsync();
 
     await sp.GetRequiredService<IResourceManager>().SyncAsync(new[]
     {
