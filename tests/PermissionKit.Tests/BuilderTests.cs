@@ -63,8 +63,11 @@ public class BuilderTests
     public void Custom_store_replaces_the_earlier_registration()
     {
         using var sp = Build(b => b.AddResourceStore<MarkerResourceStore>());
-        Assert.IsType<MarkerResourceStore>(sp.GetRequiredService<IResourceStore>());
-        Assert.IsType<InMemoryRolePermissionStore>(sp.GetRequiredService<IRolePermissionStore>());
+        // Stores are wrapped so that direct writes flush the cache; the custom store is what sits inside.
+        var store = sp.GetRequiredService<IResourceStore>();
+        Assert.IsNotType<InMemoryResourceStore>(store);
+        Assert.Equal("InvalidatingResourceStore", store.GetType().Name);
+        Assert.Equal("InvalidatingRolePermissionStore", sp.GetRequiredService<IRolePermissionStore>().GetType().Name);
     }
 
     [Fact]

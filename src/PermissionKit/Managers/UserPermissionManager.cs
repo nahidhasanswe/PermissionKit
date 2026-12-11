@@ -29,7 +29,7 @@ public sealed class UserPermissionManager<TUserKey> : IUserPermissionManager<TUs
         var wanted = ManagerGuards.Permissions(permissions);
 
         var changed = false;
-        await _uow.ExecuteAsync(async token =>
+        await _uow.ExecuteQuietlyAsync(async token =>
         {
             changed = false; // a retried attempt starts over
             var desired = await PermissionValidation.EnsureExistAsync(_resources, wanted, token).ConfigureAwait(false);
@@ -46,7 +46,7 @@ public sealed class UserPermissionManager<TUserKey> : IUserPermissionManager<TUs
 
     public async Task RemoveAsync(TUserKey userId, CancellationToken ct = default)
     {
-        await _uow.ExecuteAsync(token => _store.RemoveAsync(userId, token), ct).ConfigureAwait(false);
+        await _uow.ExecuteQuietlyAsync(token => _store.RemoveAsync(userId, token), ct).ConfigureAwait(false);
         await _cache.InvalidateUserAsync(userId, CancellationToken.None).ConfigureAwait(false);
     }
 }

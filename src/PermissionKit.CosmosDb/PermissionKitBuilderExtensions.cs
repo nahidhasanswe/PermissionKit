@@ -49,6 +49,7 @@ public static class PermissionKitCosmosBuilderExtensions
 
         if (options.EnsureContainersOnStartup)
             services.AddHostedService<CosmosContainerInitializer>();
+        services.AddStoreCacheInvalidation(builder.UserKeyType); // direct store writes flush the policy cache
         return builder;
     }
 }

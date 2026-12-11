@@ -136,4 +136,35 @@ public class PolicyCacheTests
         await store.RemoveAsync($"permissionkit:{typeof(string).FullName}:user:u1");
         Assert.Null(await Read(cache, "u1"));
     }
+
+    [Fact]
+    public async Task Distributed_cache_ignores_a_late_write_from_before_an_invalidation_even_if_the_user_token_is_evicted()
+    {
+        var store = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+        var cache = new DistributedPolicyCache<string>(store, Options.Create(new PermissionKitOptions()));
+
+        var begun = await cache.GetVersionAsync("u1");          // request A starts and loads the old data
+        await cache.InvalidateUserAsync("u1");                  // the user's grants change
+        await store.RemoveAsync($"permissionkit:{typeof(string).FullName}:user:u1"); // the new token is evicted
+        await cache.SetAsync("u1", Policy("u1"), begun);        // request A finishes and writes the old data
+
+        Assert.Null(await Read(cache, "u1"));
+        await Put(cache, "u1");                                  // a request that starts afterwards caches normally
+        Assert.NotNull(await Read(cache, "u1"));
+    }
+
+    [Fact]
+    public async Task Distributed_cache_user_invalidation_leaves_other_users_cached()
+    {
+        var store = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+        var cache = new DistributedPolicyCache<string>(store, Options.Create(new PermissionKitOptions()));
+        await Put(cache, "u1");
+        await Put(cache, "u2");
+
+        await cache.InvalidateUserAsync("u1");
+        await store.RemoveAsync($"permissionkit:{typeof(string).FullName}:user:u1");
+
+        Assert.Null(await Read(cache, "u1"));
+        Assert.NotNull(await Read(cache, "u2"));
+    }
 }

@@ -88,18 +88,53 @@ public class PolicyEvaluatorTests
         Assert.Single((await evaluator.EvaluateAsync(Principal("u1"))).Permissions);
         Assert.Single((await evaluator.EvaluateAsync(Principal("u2"))).Permissions);
 
-        // Bypass the manager: the store changes, the cache does not know.
+        // Writing to the store directly (bypassing the managers) flushes the whole cache.
         await sp.GetRequiredService<IUserPermissionStore<string>>().SetPermissionsAsync("u1", new[] { P("order:all"), P("order:delete") });
-        Assert.Single((await evaluator.EvaluateAsync(Principal("u1"))).Permissions);
+        Assert.Equal(2, (await evaluator.EvaluateAsync(Principal("u1"))).Permissions.Count);
+        Assert.Single((await evaluator.EvaluateAsync(Principal("u2"))).Permissions);
 
-        // A user write invalidates that user only.
+        // A user write through the manager invalidates that user only.
+        var cache = sp.GetRequiredService<IPolicyCache<string>>();
         await users.SetAsync("u2", new[] { P("order:all"), P("order:delete") });
-        Assert.Single((await evaluator.EvaluateAsync(Principal("u1"))).Permissions);
+        Assert.NotNull(await cache.GetAsync("u1", await cache.GetVersionAsync("u1")));
+        Assert.Null(await cache.GetAsync("u2", await cache.GetVersionAsync("u2")));
         Assert.Equal(2, (await evaluator.EvaluateAsync(Principal("u2"))).Permissions.Count);
 
         // A role write invalidates everyone.
         await roles.SetAsync("admin", new[] { P("policy:manage") });
-        Assert.Equal(2, (await evaluator.EvaluateAsync(Principal("u1"))).Permissions.Count);
+        Assert.Null(await cache.GetAsync("u1", await cache.GetVersionAsync("u1")));
+    }
+
+    [Fact]
+    public async Task A_direct_write_to_any_store_flushes_the_whole_cache()
+    {
+        var sp = Build();
+        await SeedAsync(sp);
+        var evaluator = sp.GetRequiredService<IPolicyEvaluator<string>>();
+        var cache = sp.GetRequiredService<IPolicyCache<string>>();
+
+        var writes = new System.Func<Task>[]
+        {
+            () => sp.GetRequiredService<IDefaultPermissionStore>().SetPermissionsAsync(new[] { P("order:read.everyone") }),
+            () => sp.GetRequiredService<IRolePermissionStore>().SetPermissionsAsync("admin", new[] { P("order:all") }),
+            () => sp.GetRequiredService<IRolePermissionStore>().RemoveRoleAsync("admin"),
+            () => sp.GetRequiredService<IUserPermissionStore<string>>().SetPermissionsAsync("u2", new[] { P("order:all") }),
+            () => sp.GetRequiredService<IUserPermissionStore<string>>().RemoveAsync("u2"),
+            () => sp.GetRequiredService<IResourceStore>().UpdateAsync(new PermissionResource("order",
+                new[] { P("order:all"), P("order:delete"), P("order:read.everyone") })),
+            () => sp.GetRequiredService<IResourceStore>().CreateAsync(new PermissionResource("invoice", new[] { P("invoice:all") })),
+            () => sp.GetRequiredService<IResourceStore>().DeleteAsync("invoice"),
+        };
+
+        foreach (var write in writes)
+        {
+            await evaluator.EvaluateAsync(Principal("u1"));
+            Assert.NotNull(await cache.GetAsync("u1", await cache.GetVersionAsync("u1")));
+
+            await write();
+
+            Assert.Null(await cache.GetAsync("u1", await cache.GetVersionAsync("u1")));
+        }
     }
 
     [Fact]

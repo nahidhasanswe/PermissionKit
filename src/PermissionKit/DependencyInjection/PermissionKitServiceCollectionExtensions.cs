@@ -32,6 +32,7 @@ public static class PermissionKitServiceCollectionExtensions
         services.AddMemoryCache();
         services.TryAddSingleton<IPolicyCache<TUserKey>, MemoryPolicyCache<TUserKey>>();
         services.TryAddSingleton<IUserKeyAccessor<TUserKey>, ClaimsUserKeyAccessor<TUserKey>>();
+        services.TryAddSingleton<IPolicyInvalidator, PolicyInvalidator<TUserKey>>();
         services.TryAddScoped<IPermissionKitUnitOfWork, NoOpUnitOfWork>();
 
         services.TryAddScoped<IResourceManager, ResourceManager<TUserKey>>();

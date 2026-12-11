@@ -34,7 +34,7 @@ public sealed class RolePermissionManager<TUserKey> : IRolePermissionManager whe
 
         var changed = false;
         // Validation, diff and write share one unit of work, so a concurrent resource change cannot slip in between.
-        await _uow.ExecuteAsync(async token =>
+        await _uow.ExecuteQuietlyAsync(async token =>
         {
             changed = false; // a retried attempt starts over
             var desired = await PermissionValidation.EnsureExistAsync(_resources, wanted, token).ConfigureAwait(false);
@@ -53,7 +53,7 @@ public sealed class RolePermissionManager<TUserKey> : IRolePermissionManager whe
     public async Task RemoveRoleAsync(string roleKey, CancellationToken ct = default)
     {
         ManagerGuards.RoleKey(roleKey);
-        await _uow.ExecuteAsync(token => _store.RemoveRoleAsync(roleKey, token), ct).ConfigureAwait(false);
+        await _uow.ExecuteQuietlyAsync(token => _store.RemoveRoleAsync(roleKey, token), ct).ConfigureAwait(false);
         await _cache.InvalidateAllAsync(CancellationToken.None).ConfigureAwait(false);
     }
 }

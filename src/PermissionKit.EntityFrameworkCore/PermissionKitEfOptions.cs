@@ -19,3 +19,13 @@ public sealed class PermissionKitEfOptions
     /// <summary>Max length of the user key column. Only applied when the user key is a string.</summary>
     public int UserKeyMaxLength { get; set; } = 450;
 }
+
+/// <summary>How the EF unit of work reacts when a concurrent writer wins a race.</summary>
+public sealed class PermissionKitEfWriteOptions
+{
+    /// <summary>
+    /// Total tries for one write (a role, user, default or resource change) that fails with a <c>DbUpdateException</c>, such
+    /// as a unique-index or concurrency conflict with another writer. 1 disables retrying. Default 5.
+    /// </summary>
+    public int MaxAttempts { get; set; } = 5;
+}

@@ -110,7 +110,7 @@ public sealed class ResourceManager<TUserKey> : IResourceManager where TUserKey 
     private async Task Mutate(Func<CancellationToken, Task<bool>> change, CancellationToken ct)
     {
         var changed = false;
-        await _uow.ExecuteAsync(async token => changed = await change(token).ConfigureAwait(false), ct).ConfigureAwait(false);
+        await _uow.ExecuteQuietlyAsync(async token => changed = await change(token).ConfigureAwait(false), ct).ConfigureAwait(false);
         // The write has committed, so invalidation must not be cancelled with the request.
         if (changed) await _cache.InvalidateAllAsync(CancellationToken.None).ConfigureAwait(false);
     }

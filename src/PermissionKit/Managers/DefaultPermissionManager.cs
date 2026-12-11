@@ -28,7 +28,7 @@ public sealed class DefaultPermissionManager<TUserKey> : IDefaultPermissionManag
         var wanted = ManagerGuards.Permissions(permissions);
 
         var changed = false;
-        await _uow.ExecuteAsync(async token =>
+        await _uow.ExecuteQuietlyAsync(async token =>
         {
             changed = false; // a retried attempt starts over
             var desired = await PermissionValidation.EnsureExistAsync(_resources, wanted, token).ConfigureAwait(false);

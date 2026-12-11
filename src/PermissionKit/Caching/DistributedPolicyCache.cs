@@ -17,9 +17,10 @@ namespace PermissionKit;
 /// closed.</item>
 /// <item>Invalidating one user deletes that user's entry <b>and</b> writes a fresh per-user <b>token</b>. Each entry records
 /// the token that was current when its request began; a request that began before the invalidation but finishes after it
-/// carries the old token, so its late write is recognised and ignored. Because the delete already removed every older
-/// entry, losing the token key to cache eviction cannot bring a stale entry back; it only loosens that
-/// in-flight-request check for the seconds a request takes.</item>
+/// carries the old token, so its late write is recognised and ignored. Like the generation, a token that is missing
+/// (never written, expired, or evicted by the cache server) is replaced by a fresh one the next time the user's version is
+/// read, so an entry written under a lost token can never match again: this fails closed, and only that user's entries
+/// are affected.</item>
 /// </list>
 /// </summary>
 public sealed class DistributedPolicyCache<TUserKey> : IPolicyCache<TUserKey> where TUserKey : notnull
@@ -46,7 +47,15 @@ public sealed class DistributedPolicyCache<TUserKey> : IPolicyCache<TUserKey> wh
             generation = NewToken();
             await _cache.SetStringAsync(GenerationKey, generation, ct).ConfigureAwait(false);
         }
-        var user = await _cache.GetStringAsync(UserTokenKey(userId), ct).ConfigureAwait(false) ?? string.Empty;
+        var userKey = UserTokenKey(userId);
+        var user = await _cache.GetStringAsync(userKey, ct).ConfigureAwait(false);
+        if (user is null)
+        {
+            // Never seen, expired or evicted. Anything written under the lost token (for instance by a request that began
+            // before an invalidation) carries the old value, so it no longer matches and counts as a miss.
+            user = NewToken();
+            await _cache.SetStringAsync(userKey, user, UserTokenOptions(), ct).ConfigureAwait(false);
+        }
         return $"{generation}.{user}";
     }
 
@@ -95,14 +104,17 @@ public sealed class DistributedPolicyCache<TUserKey> : IPolicyCache<TUserKey> wh
     {
         // Token first, so that anything written from now on by an older request is recognisable; then delete the entry.
         // The token only has to outlive requests that are in flight right now.
-        await _cache.SetStringAsync(
-            UserTokenKey(userId), NewToken(),
-            new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromTicks(Math.Max(_options.CacheDuration.Ticks, TimeSpan.TicksPerMinute) * 2) },
-            ct).ConfigureAwait(false);
+        await _cache.SetStringAsync(UserTokenKey(userId), NewToken(), UserTokenOptions(), ct).ConfigureAwait(false);
 
         var generation = await _cache.GetStringAsync(GenerationKey, ct).ConfigureAwait(false);
         if (generation is not null) await _cache.RemoveAsync(EntryKey(generation, userId), ct).ConfigureAwait(false);
     }
+
+    // Outlives the entries it guards (which live CacheDuration), so a token normally never expires while one is still cached.
+    private DistributedCacheEntryOptions UserTokenOptions() => new()
+    {
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromTicks(Math.Max(_options.CacheDuration.Ticks, TimeSpan.TicksPerMinute) * 2),
+    };
 
     public Task InvalidateAllAsync(CancellationToken ct = default) =>
         _cache.SetStringAsync(GenerationKey, NewToken(), ct);

@@ -20,16 +20,16 @@ public sealed class PermissionKitBuilder<TUserKey> : IPermissionKitBuilder where
     public Type UserKeyType => typeof(TUserKey);
 
     public PermissionKitBuilder<TUserKey> AddResourceStore<T>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
-        where T : class, IResourceStore => Replace<IResourceStore, T>(lifetime);
+        where T : class, IResourceStore => ReplaceStore<IResourceStore, T>(lifetime);
 
     public PermissionKitBuilder<TUserKey> AddRolePermissionStore<T>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
-        where T : class, IRolePermissionStore => Replace<IRolePermissionStore, T>(lifetime);
+        where T : class, IRolePermissionStore => ReplaceStore<IRolePermissionStore, T>(lifetime);
 
     public PermissionKitBuilder<TUserKey> AddUserPermissionStore<T>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
-        where T : class, IUserPermissionStore<TUserKey> => Replace<IUserPermissionStore<TUserKey>, T>(lifetime);
+        where T : class, IUserPermissionStore<TUserKey> => ReplaceStore<IUserPermissionStore<TUserKey>, T>(lifetime);
 
     public PermissionKitBuilder<TUserKey> AddDefaultPermissionStore<T>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
-        where T : class, IDefaultPermissionStore => Replace<IDefaultPermissionStore, T>(lifetime);
+        where T : class, IDefaultPermissionStore => ReplaceStore<IDefaultPermissionStore, T>(lifetime);
 
     /// <summary>Optional. Without it, roles are read from the principal's role claims.</summary>
     public PermissionKitBuilder<TUserKey> AddUserRoleResolver<T>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
@@ -65,6 +65,15 @@ public sealed class PermissionKitBuilder<TUserKey> : IPermissionKitBuilder where
         AddRolePermissionStore<InMemoryRolePermissionStore>(ServiceLifetime.Singleton);
         AddUserPermissionStore<InMemoryUserPermissionStore<TUserKey>>(ServiceLifetime.Singleton);
         AddDefaultPermissionStore<InMemoryDefaultPermissionStore>(ServiceLifetime.Singleton);
+        return this;
+    }
+
+    /// <summary>Registers a store and wraps it so that direct writes to it flush the policy cache.</summary>
+    private PermissionKitBuilder<TUserKey> ReplaceStore<TService, TImplementation>(ServiceLifetime lifetime)
+        where TService : class where TImplementation : class, TService
+    {
+        Replace<TService, TImplementation>(lifetime);
+        Services.AddStoreCacheInvalidation(UserKeyType);
         return this;
     }
 

@@ -49,6 +49,7 @@ public static class PermissionKitRavenBuilderExtensions
 
         if (options.EnsureIndexesOnStartup)
             services.AddHostedService<RavenIndexInitializer>();
+        services.AddStoreCacheInvalidation(builder.UserKeyType); // direct store writes flush the policy cache
         return builder;
     }
 }

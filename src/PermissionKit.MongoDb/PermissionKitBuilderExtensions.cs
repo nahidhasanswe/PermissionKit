@@ -52,6 +52,7 @@ public static class PermissionKitMongoBuilderExtensions
 
         if (options.EnsureIndexesOnStartup)
             services.AddHostedService<MongoIndexInitializer>();
+        services.AddStoreCacheInvalidation(builder.UserKeyType); // direct store writes flush the policy cache
         return builder;
     }
 }

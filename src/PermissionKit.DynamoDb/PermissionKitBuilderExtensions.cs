@@ -47,6 +47,7 @@ public static class PermissionKitDynamoDbBuilderExtensions
 
         if (options.EnsureTablesOnStartup)
             services.AddHostedService<DynamoTableInitializer>();
+        services.AddStoreCacheInvalidation(builder.UserKeyType); // direct store writes flush the policy cache
         return builder;
     }
 }
