@@ -64,3 +64,7 @@ dotnet pack -c Release -o artifacts
 
 - Licensed under the Apache License 2.0 (see `LICENSE`); the packages declare `Apache-2.0`. The repository URL is set in `Directory.Build.props`.
 - The EF package ships no migrations. Generate them from your own context.
+
+## Testing against SQL Server
+
+`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests` runs the store contract on a real SQL Server (see its README for the Docker command). The sample uses it with `Database__Provider=SqlServer` and `ConnectionStrings__PermissionKit=<connection string>`.

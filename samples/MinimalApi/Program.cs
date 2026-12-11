@@ -21,8 +21,16 @@ builder.Services.AddAuthentication(DevAuthHandler.SchemeName)
 
 // 2. Storage: PermissionKit's own context on SQLite. Hosts with an existing DbContext call
 //    modelBuilder.ApplyPermissionKitConfiguration<string>() in OnModelCreating and pass that context type instead.
+//    SQLite by default; set Database:Provider=SqlServer and ConnectionStrings:PermissionKit to use SQL Server instead.
+var connectionString = builder.Configuration.GetConnectionString("PermissionKit");
 builder.Services.AddDbContext<PermissionKitDbContext<string>>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("PermissionKit") ?? "Data Source=permissionkit-sample.db"));
+{
+    if (builder.Configuration["Database:Provider"] == "SqlServer")
+        o.UseSqlServer(connectionString ?? throw new InvalidOperationException("Set ConnectionStrings:PermissionKit."),
+            sql => sql.EnableRetryOnFailure());
+    else
+        o.UseSqlite(connectionString ?? "Data Source=permissionkit-sample.db");
+});
 
 // 3. PermissionKit. The user key is a string here; use int, long or Guid to match your users table.
 builder.Services.AddPermissionKit<string>()

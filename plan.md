@@ -175,5 +175,5 @@ Files to lift logic from, for the integration: `PolicyManager.cs`, `ResourceMana
 - Concurrent writers to the same role or user can still hit the database's unique index (`DbUpdateException`) on EF; serialize writes or retry.
 - A single user-key type per container; keys must be unique across identity providers (the library does not know issuers).
 - `PermissionKitDbContext<TUserKey>` uses one model per closed type (EF's model cache), so one `PermissionKitEfOptions` per type.
-- Nothing is verified against SQL Server or PostgreSQL; collation and column-length behaviour were only reasoned about, and the length checks exist because SQLite hides them.
+- **SQL Server 2022 is verified** (`tests/PermissionKit.EntityFrameworkCore.SqlServer.Tests`, outside the solution, needs a server: 21 tests incl. the store contract, lookups beyond the 2100-parameter limit, case-insensitive uniqueness, length limits, stale-update rejection, concurrent writers, retrying execution strategy; the sample also runs on it). PostgreSQL is still unverified (note: its default collation is case-sensitive, which the lower-cased normalized columns are designed for).
 - Apache-2.0 (`LICENSE`, package metadata). Repository URL set in `Directory.Build.props`.
